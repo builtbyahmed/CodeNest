@@ -1,0 +1,184 @@
+{
+  "name": "codenest",
+  "displayName": "CodeNest",
+  "description": "The CodeNest panel (where the open project is kept, folders from the phone, new projects, backups, phone control) and phone-friendly agent buttons and windows.",
+  "version": "3.12.0",
+  "publisher": "codenest",
+  "license": "GPL-3.0",
+  "engines": {
+    "vscode": "^1.60.0"
+  },
+  "categories": [
+    "Other"
+  ],
+  "activationEvents": [
+    "onStartupFinished"
+  ],
+  "capabilities": {
+    "untrustedWorkspaces": {
+      "supported": true
+    },
+    "virtualWorkspaces": false
+  },
+  "main": "./extension.js",
+  "contributes": {
+    "commands": [
+      {
+        "command": "codenest.antigravity",
+        "title": "Antigravity",
+        "category": "CodeNest",
+        "icon": {
+          "light": "antigravity-light.svg",
+          "dark": "antigravity-dark.svg"
+        }
+      },
+      {
+        "command": "codenest.claude",
+        "title": "Claude Code",
+        "category": "CodeNest"
+      },
+      {
+        "command": "codenest.area.files",
+        "title": "Files only",
+        "category": "CodeNest",
+        "icon": "$(files)"
+      },
+      {
+        "command": "codenest.area.both",
+        "title": "Show the files and the agents side by side",
+        "category": "CodeNest"
+      },
+      {
+        "command": "codenest.area.agents",
+        "title": "Show the agents only",
+        "category": "CodeNest"
+      },
+      {
+        "command": "codenest.home",
+        "title": "CodeNest: Open the CodeNest panel"
+      },
+      {
+        "command": "codenest.location",
+        "title": "CodeNest: Open a project from root or from the phone"
+      },
+      {
+        "command": "codenest.pickFolder",
+        "title": "CodeNest: Open a folder from the phone (Files picker)"
+      },
+      {
+        "command": "codenest.newProject",
+        "title": "CodeNest: New project…"
+      },
+      {
+        "command": "codenest.moveRoot",
+        "title": "CodeNest: Keep this project in root (full Linux)"
+      },
+      {
+        "command": "codenest.movePhone",
+        "title": "CodeNest: Bring this project back to phone storage"
+      },
+      {
+        "command": "codenest.backup",
+        "title": "CodeNest: Back up the root part of this project"
+      },
+      {
+        "command": "codenest.restore",
+        "title": "CodeNest: Restore the backup of this project"
+      },
+      {
+        "command": "codenest.export",
+        "title": "CodeNest: Export this project (code + recipe)"
+      },
+      {
+        "command": "codenest.status",
+        "title": "CodeNest: Project status"
+      },
+      {
+        "command": "codenest.relink",
+        "title": "CodeNest: Relink (restart the editor)"
+      }
+    ],
+    "viewsContainers": {
+      "activitybar": [
+        {
+          "id": "codenest-antigravity",
+          "title": "Antigravity",
+          "icon": "antigravity.svg"
+        }
+      ],
+      "secondarySidebar": [
+        {
+          "id": "codenest-wait-antigravity",
+          "title": "Antigravity",
+          "icon": "antigravity.svg"
+        },
+        {
+          "id": "codenest-wait-claude",
+          "title": "Claude Code",
+          "icon": "claude.svg"
+        }
+      ]
+    },
+    "views": {
+      "codenest-antigravity": [
+        {
+          "type": "webview",
+          "id": "codenest.antigravityLauncher",
+          "name": "Antigravity"
+        }
+      ],
+      "codenest-wait-antigravity": [
+        {
+          "type": "webview",
+          "id": "codenest.waitAntigravity",
+          "name": "Antigravity",
+          "when": "codenest.waitAntigravity"
+        }
+      ],
+      "codenest-wait-claude": [
+        {
+          "type": "webview",
+          "id": "codenest.waitClaude",
+          "name": "Claude Code",
+          "when": "codenest.waitClaude"
+        }
+      ]
+    },
+    "menus": {
+      "editor/title": [
+        {
+          "command": "codenest.antigravity",
+          "group": "navigation"
+        },
+        {
+          "command": "codenest.area.files",
+          "group": "navigation"
+        }
+      ]
+    },
+    "keybindings": [
+      {
+        "command": "codenest.area.files",
+        "key": "ctrl+alt+shift+f7"
+      },
+      {
+        "command": "codenest.area.both",
+        "key": "ctrl+alt+shift+f8"
+      },
+      {
+        "command": "codenest.area.agents",
+        "key": "ctrl+alt+shift+f9"
+      }
+    ],
+    "configuration": {
+      "title": "CodeNest",
+      "properties": {
+        "codenest.singleEditorGroup": {
+          "type": "boolean",
+          "default": true,
+          "description": "Keep all open windows (files, Claude Code, the CodeNest panel) in one row of tabs, each using the whole screen, instead of splitting the phone screen. Switch between them with the tabs at the top."
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Full-screen, no action bar: the app must not look like a browser. -->
+    <style name="Theme.CodeNest" parent="@android:style/Theme.Material.NoActionBar">
+        <item name="android:windowBackground">@color/start_bg</item>
+        <item name="android:statusBarColor">@color/start_bg</item>
+        <item name="android:navigationBarColor">@color/start_bg</item>
+        <item name="android:windowLightStatusBar">false</item>
+    </style>
+</resources>

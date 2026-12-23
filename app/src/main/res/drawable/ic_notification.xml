@@ -1,0 +1,17 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="52"
+    android:viewportHeight="52">
+    <!-- The logo in one colour, for the status bar. -->
+    <group
+        android:translateX="-28"
+        android:translateY="-28">
+        <path
+            android:pathData="M54,30C65.5,30 73,45.5 73,57A19,19 0 0 1 35,57C35,45.5 42.5,30 54,30ZM46,50L53,56.5L46,63M57.5,64H63.5"
+            android:strokeColor="#FFFFFF"
+            android:strokeWidth="4.4"
+            android:strokeLineCap="round"
+            android:strokeLineJoin="round" />
+    </group>
+</vector>

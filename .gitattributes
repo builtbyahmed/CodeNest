@@ -1,0 +1,14 @@
+# Normalise text files; keep shell scripts LF (they run on Android/Linux)
+* text=auto
+*.sh      text eol=lf
+gradlew   text eol=lf
+*.py      text eol=lf
+*.bat     text eol=crlf
+*.cmd     text eol=crlf
+
+# Binaries
+*.so      binary
+*.jar     binary
+*.png     binary
+*.webp    binary
+*.img     binary

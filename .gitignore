@@ -1,0 +1,53 @@
+# =============================================================================
+# CodeNest - what must NEVER be published.
+# =============================================================================
+
+# ---- Signing keys & secrets (losing control of these = anyone can ship a fake
+#      "update" of the app; committing them is the worst possible mistake) ------
+*.jks
+*.keystore
+*.p12
+*.pk8
+*.pem
+keystore.properties
+signing.properties
+.env
+.env.*
+*.credentials.json
+.credentials.json
+
+# ---- Machine-specific -------------------------------------------------------
+local.properties
+codenest-truststore.jks
+
+# ---- Huge binaries: published as GitHub Release assets, not in git ----------
+# (GitHub rejects files > 100 MB; the Linux image is ~410 MB)
+app/src/main/assets/rootfs.img
+*.tar.gz
+*.tgz
+*.apk
+*.aab
+*.apks
+*.idsig
+_stage1/
+
+# ---- Build outputs & caches -------------------------------------------------
+build/
+.gradle/
+.kotlin/
+captures/
+.externalNativeBuild/
+.cxx/
+*.hprof
+*.partial
+
+# ---- IDE / OS ---------------------------------------------------------------
+.idea/
+*.iml
+.vscode/
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# ---- AI-assistant local settings --------------------------------------------
+.claude/settings.local.json

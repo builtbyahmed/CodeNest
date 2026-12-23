@@ -1,0 +1,22 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- An egg (the nest) with a terminal prompt in it (the code). -->
+    <group
+        android:pivotX="54"
+        android:pivotY="54"
+        android:scaleX="1.05"
+        android:scaleY="1.05">
+        <path
+            android:fillColor="#FFFFFF"
+            android:pathData="M54,28C66.5,28 74.5,45 74.5,57.5A20.5,20.5 0 0 1 33.5,57.5C33.5,45 41.5,28 54,28Z" />
+    </group>
+    <path
+        android:pathData="M43.5,49.5L52,57.5L43.5,65.5M57.5,66H65.5"
+        android:strokeColor="#0DBB7F"
+        android:strokeWidth="5.6"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round" />
+</vector>
