@@ -88,9 +88,9 @@ internal object HiddenScreen {
         lastUse = lastCommand
     }
 
-    /** False once phone control is off: a request still waiting then must not open the screen again. */
+    /** False once the owner stopped the agent or turned phone control off: a request still waiting then must not open the screen again. */
     @Volatile var allowed: () -> Boolean = { true }
-    private fun check() { if (!allowed()) error("the owner has turned phone control off") }
+    private fun check() { if (!allowed()) error("the owner has stopped the agent") }
 
     /** Android turns every display off with the phone's screen: while an agent works, it only dims. */
     private const val AWAKE_MS = 2 * 60_000L
@@ -123,6 +123,12 @@ internal object HiddenScreen {
             }
             handler = Handler(HandlerThread("hidden-screen").apply { start() }.looper)
             ctx = shellContext()
+            HiddenSound.start(ctx, logger) {
+                val now = tasks()
+                val here = id
+                (if (here < 0) emptySet() else now.filter { it.second == here }.map { it.first }.toSet()) to
+                    now.filter { it.second == Display.DEFAULT_DISPLAY && it.third }.map { it.first }.toSet()
+            }
             @Suppress("DEPRECATION") // the File constructor needs API 29 and behaves the same
             observer = object : FileObserver(REQ, MOVED_TO) {
                 override fun onEvent(event: Int, path: String?) {
@@ -163,7 +169,11 @@ internal object HiddenScreen {
             val out: ByteArray = when (verb) {
                 "open" -> { open(); geometry.toByteArray() }
                 "use" -> { opened(); geometry.toByteArray() }
-                "front" -> ownersApps().joinToString("\n").toByteArray()
+                "front" -> {
+                    val front = ownersApps()
+                    if (arg.isNotEmpty() && arg !in front) HiddenSound.expect(arg)
+                    front.joinToString("\n").toByteArray()
+                }
                 "shot" -> screenshot()
                 "text" -> { opened(); type(arg); ByteArray(0) }
                 "dump" -> { opened(); dump().toByteArray() }
@@ -238,6 +248,7 @@ internal object HiddenScreen {
         handler.removeCallbacks(idleCheck)
         handler.postDelayed(idleCheck, CHECK_MS)
         noKeyboard(v.display.displayId)
+        HiddenSound.follow()
         changed()
         log("✅ [screen]: display ${v.display.displayId}, ${w}x$h")
     }
@@ -500,7 +511,7 @@ for a; do
   esac
 done
 P=$(cmd package resolve-activity --brief "${Q[@]}" 2>/dev/null | tail -1); P=${P%%/*}
-ask front
+ask front "$P"
 if [ -n "$P" ] && grep -qxF "$P" $R; then
   echo "Not opened: the owner is using $P on their own screen now, and an app can be on one screen only. Wait and try again, or ask the owner." >&2; exit 1
 fi

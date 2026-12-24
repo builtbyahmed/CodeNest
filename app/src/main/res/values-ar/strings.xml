@@ -110,6 +110,7 @@
     <string name="watch_stop">Stop agent</string>
     <string name="watch_nothing">لا يفتح الوكيل شيئاً على شاشته الآن. عندما يفتح تطبيقاً ستراه هنا.</string>
     <string name="watch_off">التحكم بالهاتف مغلق أو ما زال يبدأ.</string>
+    <string name="watch_stopped_on">توقف الوكيل وأُغلقت شاشته. اتصال ADB باقٍ.</string>
     <string name="watch_stopped">تم الإيقاف. زر Turn on يعيد التحكم.</string>
     <string name="watch_close">إغلاق والرجوع</string>
     <string name="bubble_title">زر لمشاهدة الوكيل</string>

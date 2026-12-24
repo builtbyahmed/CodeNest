@@ -34,7 +34,7 @@ android {
         targetSdk = 36
         // Every published update MUST raise versionCode (Android refuses to
         // install a lower or equal one over an existing install).
-        versionCode = (findProperty("codenestVersionCode") as String?)?.toInt() ?: 16
+        versionCode = (findProperty("codenestVersionCode") as String?)?.toInt() ?: 17
         versionName = findProperty("codenestVersionName") as String? ?: "1.0.0"
 
         // Where the app looks for its own updates: the public releases on GitHub.

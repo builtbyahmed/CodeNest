@@ -47,7 +47,7 @@ import kotlin.system.exitProcess
  *   screen (admin) -> 4 bytes at once and at every change: 1 = the hidden screen is open, 0 = closed, -1 = still here
  */
 object ShellHelper {
-    const val PROTOCOL = 6
+    const val PROTOCOL = 10
     const val NICE_NAME = "codenest-phone"
     const val MAIN_CLASS = "com.codenest.ide.phone.ShellHelper"
     private const val PACKAGE = BuildConfig.APPLICATION_ID
@@ -85,7 +85,7 @@ object ShellHelper {
         startUninstallWatch()
         // The hidden screen uses Android's own classes, which expect a main looper.
         android.os.Looper.prepareMainLooper()
-        HiddenScreen.allowed = { agentToken != null }
+        HiddenScreen.allowed = { agentToken != null && !halted }
         HiddenScreen.start(::log)
         Thread({
             while (true) {
@@ -106,6 +106,36 @@ object ShellHelper {
 
     /** Raised by every "Turn off": a command that was just starting then must not go on. */
     @Volatile private var stops = 0
+
+    // "Stop agent" ends the work and closes the hidden screen, but ADB stays connected. The agent's next
+    // command is refused, so that it learns of the stop and ends its turn; a loop that goes on trying stays
+    // refused. Once it has been quiet, the next command is a new task from the owner.
+    @Volatile private var halted = false
+    private var haltedAt = 0L
+    private var toldAt = 0L
+    private const val QUIET_MS = 15_000L
+    /** Nothing was running and nothing came: the agent had already finished. */
+    private const val HALT_MS = 2 * 60_000L
+    private const val STOPPED = "The owner pressed \"Stop agent\". Stop this phone task now: run no more phone commands, and tell them that you stopped. " +
+        "Phone control is still on. Only if the owner has written to you after that: wait 20 seconds, then run the command again."
+
+    @Synchronized private fun halt() {
+        halted = true
+        haltedAt = android.os.SystemClock.elapsedRealtime()
+        toldAt = if (running.isEmpty()) 0L else haltedAt // a command that is cut off says why
+    }
+
+    @Synchronized private fun refused(): Boolean {
+        if (!halted) return false
+        val now = android.os.SystemClock.elapsedRealtime()
+        if (if (toldAt == 0L) now - haltedAt > HALT_MS else now - toldAt > QUIET_MS) {
+            halted = false
+            log("✅ [halt]: over, the agents can work again")
+            return false
+        }
+        toldAt = now
+        return true
+    }
 
     /** Process groups of the agents' commands in progress. */
     private val groups = java.util.concurrent.ConcurrentHashMap.newKeySet<Int>()
@@ -155,14 +185,19 @@ object ShellHelper {
 
     private fun watch(out: DataOutputStream) {
         log("👀 [watch]: the owner is watching")
-        var seen = -1
-        var quiet = 0
-        while (true) {
-            val (n, jpeg) = HiddenScreen.watch(seen)
-            seen = n
-            if (jpeg != null) { out.writeInt(jpeg.size); out.write(jpeg); out.flush(); quiet = 0 }
-            else if (++quiet >= 20) { out.writeInt(-1); out.flush(); quiet = 0 } // notices a closed window
-            Thread.sleep(100)
+        HiddenSound.watching(true)
+        try {
+            var seen = -1
+            var quiet = 0
+            while (true) {
+                val (n, jpeg) = HiddenScreen.watch(seen)
+                seen = n
+                if (jpeg != null) { out.writeInt(jpeg.size); out.write(jpeg); out.flush(); quiet = 0 }
+                else if (++quiet >= 5) { out.writeInt(-1); out.flush(); quiet = 0 } // notices a closed window
+                Thread.sleep(100)
+            }
+        } finally {
+            HiddenSound.watching(false)
         }
     }
 
@@ -241,6 +276,13 @@ object ShellHelper {
                         }
                         reply(out, JSONObject().put("ok", true).put("left", left))
                     }
+                    "halt" -> {
+                        log("🛑 [serve]: Stop agent (phone control stays on)")
+                        halt()
+                        stops++
+                        HiddenScreen.close("Stop agent")
+                        reply(out, JSONObject().put("ok", true).put("left", endAll()))
+                    }
                     "exec" -> exec(req, DataInputStream(input), out, agent, round)
                     "options" -> {
                         mode = req.optString("mode", "auto")
@@ -275,6 +317,10 @@ object ShellHelper {
         }
         if (argv.isEmpty()) {
             send(4, "empty command".toByteArray()); send(3, intBytes(1)); return
+        }
+        if (agent && refused()) {
+            log("🛑 [exec]: refused after Stop agent")
+            send(4, STOPPED.toByteArray()); send(3, intBytes(1)); return
         }
         val asksOwner = req.optBoolean("main")
         if (agent && asksOwner && mode == "hidden") {
@@ -333,6 +379,7 @@ object ShellHelper {
         running.remove(p)
         group?.let { groups.remove(it) }
         o.join(5000); e.join(5000)
+        if (agent && stops != round && agentToken != null) runCatching { send(4, STOPPED.toByteArray()) }
         runCatching { send(3, intBytes(code)) }
     }
 

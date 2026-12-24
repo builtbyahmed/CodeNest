@@ -111,6 +111,7 @@
     <string name="watch_stop">Stop agent</string>
     <string name="watch_nothing">The agent has nothing open on its screen now. When it opens an app, you see it here.</string>
     <string name="watch_off">Phone control is off or still starting.</string>
+    <string name="watch_stopped_on">Agent stopped and its screen closed. ADB stays connected.</string>
     <string name="watch_stopped">Stopped. \"Turn on\" gives control back.</string>
     <string name="watch_close">Close and go back</string>
     <string name="bubble_title">A button to watch the agent</string>

@@ -109,12 +109,12 @@ class WatchActivity : Activity() {
     private fun stopAgent(button: View) {
         Log.i(logTag, "👆 [Trigger]: Stop agent")
         button.isEnabled = false
-        PhoneControl.setEnabled(this, false) { ok ->
+        PhoneControl.stopAgent(this) { ok, on ->
             runOnUiThread {
-                Log.i(logTag, "📦 [Stop]: confirmed=$ok")
+                Log.i(logTag, "📦 [Stop]: confirmed=$ok, phone control on=$on")
                 button.isEnabled = true
                 if (!ok) return@runOnUiThread // PhoneControl says what to do; Stop can be pressed again
-                Toast.makeText(applicationContext, R.string.watch_stopped, Toast.LENGTH_LONG).show()
+                Toast.makeText(applicationContext, if (on) R.string.watch_stopped_on else R.string.watch_stopped, Toast.LENGTH_LONG).show()
                 finishAndRemoveTask()
             }
         }

@@ -193,6 +193,28 @@ object PhoneControl {
         }
     }
 
+    /**
+     * "Stop agent": ends everything the agents run on the phone and closes the hidden screen; phone control
+     * stays connected. If the helper does not confirm it, phone control is turned off instead: Stop always
+     * stops. [done]: did it stop, and is phone control still on (called on a background thread).
+     */
+    fun stopAgent(ctx: Context, done: (Boolean, Boolean) -> Unit) {
+        init(ctx)
+        Log.i(TAG, "👆 [stopAgent]")
+        Thread({
+            for (i in 1..2) {
+                val r = call(JSONObject().put("op", "halt"), 3000)
+                if (r != null && r.optInt("left") == 0) {
+                    Log.i(TAG, "✅ [stopAgent]: stopped, phone control stays on")
+                    done(true, true)
+                    return@Thread
+                }
+                Log.w(TAG, "⚠️ [stopAgent]: try $i: ${r ?: "no answer"}")
+            }
+            setEnabled(ctx, false) { done(it, false) }
+        }, "codenest-halt").start()
+    }
+
     /** One key change at a time: a late "off" must not undo a newer "on". */
     private val keyLock = Any()
 
